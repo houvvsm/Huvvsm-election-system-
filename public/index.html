@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Système de Vote Électronique</title>
+    <title>HUVVSM ELECTION // Terminal de Vote</title>
     <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="huvvsm-bg"></div>
+    <div class="cyber-overlay"></div>
 
-<header class="huvvsm-header">
-        <div class="logo-wrapper">
-            <svg viewBox="0 0 120 120" fill="none" stroke="url(#gnav)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" class="huvvsm-logo">
+    <header class="cyber-header">
+        <div class="brand-container">
+            <svg class="huvvsm-logo-svg" viewBox="0 0 120 120" fill="none" stroke="url(#gnav)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
                 <defs>
                     <linearGradient id="gnav" x1="0" x2="1">
                         <stop offset="0" stop-color="#00E5FF"/>
@@ -21,47 +24,52 @@
                     <path d="M10 10 L10 90 L30 90 L30 54 L60 90 L90 54 L90 90 L110 90 L110 10"/>
                 </g>
             </svg>
+            <div class="brand-text">
+                <span class="logo-main">HUVVSM</span>
+                <span class="logo-sub">ELECTION FRAME</span>
+            </div>
         </div>
-        <h1>HUVVSM ELECTION</h1>
-        <p>Système de Vote Électronique Hautement Sécurisé</p>
+        <div class="system-status">
+            <span class="pulse-node"></span> NETWORK SOURCE // SECURE_CONNECTED
+        </div>
     </header>
 
     <main class="container">
-        <section id="candidates-section">
-            <h2>Candidats Officiels</h2>
-            <div id="candidates-container" class="grid-container">
+        <div id="toast" class="toast hidden"></div>
+
+        <section class="panel auth-panel">
+            <div class="panel-header">
+                <h2>01 // IDENTIFICATION DU VOTANT</h2>
+            </div>
+            <div class="panel-body">
+                <p class="instruction">Entrez votre identifiant étudiant unique pour déverrouiller le bulletin de vote électronique.</p>
+                <div class="input-group">
+                    <input type="text" id="studentIdInput" placeholder="EX: MIAGE-2026-XXXX" autocomplete="off">
+                    <span class="input-glitch-line"></span>
                 </div>
+            </div>
         </section>
 
-        <section id="vote-section" class="vote-card hidden">
-            <h2>Confirmer Votre Vote</h2>
-            <p>Vous avez sélectionné : <strong id="selected-candidate-name">-</strong></p>
-            
-            <form id="vote-form">
-                <input type="hidden" id="selected-candidate-id">
-                
-                <div class="form-group">
-                    <label for="student-id">Saisir votre Identifiant Étudiant :</label>
-                    <input type="text" id="student-id" placeholder="Ex: ETU2026XYZ" required>
-                </div>
-                
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-success">✅ Confirmer mon vote</button>
-                    <button type="button" id="cancel-vote" class="btn btn-secondary">Annuler</button>
-                </div>
-            </form>
-            <div id="message-container" class="message"></div>
+        <section class="panel candidates-panel">
+            <div class="panel-header">
+                <h2>02 // CANDIDATS & BULLETIN DE VOTE</h2>
+            </div>
+            <div id="candidatesGrid" class="candidates-grid">
+                <div class="loading-state">Initialisation des flux de données...</div>
+            </div>
         </section>
 
-        <hr class="separator">
-
-        <section id="results-section">
-            <h2>📊 Résultats du Scrutin en Direct</h2>
-            <div id="results-container" class="results-list">
-                </div>
+        <section class="panel results-panel">
+            <div class="panel-header">
+                <h2>03 // TABLEAU DES RÉSULTATS EN TEMPS RÉEL</h2>
+            </div>
+            <div class="panel-body">
+                <div id="resultsList" class="results-list">
+                    </div>
+            </div>
         </section>
     </main>
 
-    <script href="app.js" src="app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
