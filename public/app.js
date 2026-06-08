@@ -1,138 +1,167 @@
-const API_URL = 'http://localhost:5000/api';
-
-// Cache DOM elements
-const candidatesContainer = document.getElementById('candidates-container');
-const voteSection = document.getElementById('vote-section');
-const selectedCandidateName = document.getElementById('selected-candidate-name');
-const selectedCandidateId = document.getElementById('selected-candidate-id');
-const voteForm = document.getElementById('vote-form');
-const studentIdInput = document.getElementById('student-id');
-const messageContainer = document.getElementById('message-container');
-const resultsContainer = document.getElementById('results-container');
-const cancelVoteBtn = document.getElementById('cancel-vote');
-
-// Load Data on startup
 document.addEventListener('DOMContentLoaded', () => {
-    fetchCandidates();
-    fetchResults();
-});
-
-// ==========================================================
-// 1) LOAD & DISPLAY CANDIDATES (Clean Event Delegation)
-// ==========================================================
-async function fetchCandidates() {
-    try {
-        const res = await fetch(`${API_URL}/candidates`);
-        const candidates = await res.json();
-        
-        // Render markup using data-attributes instead of inline onclick strings
-        candidatesContainer.innerHTML = candidates.map(candidate => `
-            <div class="card">
-                <img src="${candidate.photo}" alt="${candidate.name}">
-                <h3>${candidate.name}</h3>
-                <p>${candidate.program}</p>
-                <button class="btn btn-primary vote-trigger" 
-                        data-id="${candidate.id}" 
-                        data-name="${candidate.name}">
-                    Voter
-                </button>
-            </div>
-        `).join('');
-
-        // Securely bind click events to the newly generated buttons
-        document.querySelectorAll('.vote-trigger').forEach(button => {
-            button.addEventListener('click', (e) => {
-                const id = e.target.getAttribute('data-id');
-                const name = e.target.getAttribute('data-name');
-                initiateVote(id, name);
-            });
-        });
-
-    } catch (err) {
-        console.error('Error fetching candidates:', err);
-    }
-}
-
-// ==========================================================
-// 2) SELECTION HANDLING ACTIONS
-// ==========================================================
-function initiateVote(id, name) {
-    selectedCandidateId.value = id;
-    selectedCandidateName.textContent = name;
-    voteSection.classList.remove('hidden');
-    
-    // Clear out previous system messages gracefully
-    messageContainer.className = 'message'; 
-    messageContainer.textContent = '';
-    
-    voteSection.scrollIntoView({ behavior: 'smooth' });
-}
-
-cancelVoteBtn.addEventListener('click', () => {
-    voteSection.classList.add('hidden');
-    voteForm.reset();
-});
-
-// ==========================================================
-// 3) SUBMIT VOTE PACKAGE TO BACKEND (POST /api/vote)
-// ==========================================================
-voteForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const voteData = {
-        student_id: studentIdInput.value.trim(),
-        candidate_id: parseInt(selectedCandidateId.value, 10)
+    // API Route Declarations
+    const API_BASE = '/api';
+    const ENDPOINTS = {
+        candidates: `${API_BASE}/candidates`,
+        vote: `${API_BASE}/vote`,
+        results: `${API_BASE}/results`
     };
 
-    try {
-        // Points cleanly to the static route /api/vote
-        const res = await fetch(`${API_URL}/vote`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(voteData)
-        });
+    // DOM Selectors
+    const studentIdInput = document.getElementById('studentIdInput');
+    const candidatesGrid = document.getElementById('candidatesGrid');
+    const resultsList = document.getElementById('resultsList');
+    const toast = document.getElementById('toast');
 
-        const data = await res.json();
-
-        if (!res.ok) {
-            // Handle duplicate vote protections (400 Bad Request from backend)
-            messageContainer.textContent = data.error || 'Erreur lors du vote.';
-            messageContainer.className = 'message msg-error';
-        } else {
-            // Handle successful voting lifecycle
-            messageContainer.textContent = data.message;
-            messageContainer.className = 'message msg-success';
-            voteForm.reset();
-            
-            // Instantly refresh the scoreboard grid below
-            fetchResults();
-            
-            // Smoothly hide the voting interaction panel after 3 seconds
-            setTimeout(() => { 
-                voteSection.classList.add('hidden'); 
-            }, 3000);
-        }
-    } catch (err) {
-        messageContainer.textContent = 'Erreur: Impossible de communiquer avec le serveur.';
-        messageContainer.className = 'message msg-error';
+    /**
+     * Initializes core interfaces by pulling baseline records
+     */
+    async function initSystem() {
+        await fetchCandidates();
+        await fetchLiveResults();
     }
-});
 
-// ==========================================================
-// 4) LOAD LIVE SCOREBOARD RESULTS (GET /api/results)
-// ==========================================================
-async function fetchResults() {
-    try {
-        const res = await fetch(`${API_URL}/results`);
-        const results = await res.json();
-        
-        resultsContainer.innerHTML = results.map(row => `
-            <div class="result-item">
-                <span><strong>${row.name}</strong></span>
-                <span><strong>${row.votes_count}</strong> suffrage(s)</span>
+    /**
+     * Obtains list of authorized options and draws UI elements
+     */
+    async function fetchCandidates() {
+        try {
+            const response = await fetch(ENDPOINTS.candidates);
+            if (!response.ok) throw new Error('Failed to synchronize candidate matrix.');
+            
+            const candidates = await response.json();
+            renderCandidates(candidates);
+        } catch (error) {
+            showNotification(error.message, 'error');
+            candidatesGrid.innerHTML = `<div class="loading-state" style="color: #ff0055;">⚠️ Erreur de liaison système.</div>`;
+        }
+    }
+
+    /**
+     * Refreshes the real-time reporting board
+     */
+    async function fetchLiveResults() {
+        try {
+            const response = await fetch(ENDPOINTS.results);
+            if (!response.ok) throw new Error('Failed to retrieve active metrics.');
+            
+            const results = await response.json();
+            renderResults(results);
+        } catch (error) {
+            console.error('Metrics Error:', error);
+        }
+    }
+
+    /**
+     * Maps candidates array directly to interactive UI components
+     */
+    function renderCandidates(candidates) {
+        if (candidates.length === 0) {
+            candidatesGrid.innerHTML = `<div class="loading-state">Aucun candidat enregistré.</div>`;
+            return;
+        }
+
+        candidatesGrid.innerHTML = candidates.map(candidate => `
+            <div class="candidate-card">
+                <div class="candidate-image-wrapper">
+                    <img class="candidate-img" src="${candidate.photo || 'https://via.placeholder.com/150'}" alt="${candidate.name}">
+                </div>
+                <div class="candidate-info">
+                    <h3 class="candidate-name">${escapeHTML(candidate.name)}</h3>
+                    <p class="candidate-program">${escapeHTML(candidate.program)}</p>
+                    <button class="vote-btn" data-id="${candidate.id}">ÉMETTRE UN VOTE</button>
+                </div>
             </div>
         `).join('');
-    } catch (err) {
-        console.error('Error fetching scoreboard:', err);
+
+        // Attach transaction handlers to newly created elements
+        document.querySelectorAll('.vote-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => executeVoteTransaction(e.target.dataset.id));
+        });
     }
-}
+
+    /**
+     * Constructs and orders the public analytics board
+     */
+    function renderResults(results) {
+        if (results.length === 0) {
+            resultsList.innerHTML = `<div class="instruction">Aucune donnée métrique disponible.</div>`;
+            return;
+        }
+
+        resultsList.innerHTML = results.map((candidate, index) => `
+            <div class="result-row">
+                <div class="result-meta">
+                    <span class="rank-badge">#0${index + 1}</span>
+                    <span class="result-name">${escapeHTML(candidate.name)}</span>
+                </div>
+                <div class="vote-count-display">${candidate.votes_count} VOTE${candidate.votes_count > 1 ? 'S' : ''}</div>
+            </div>
+        `).join('');
+    }
+
+    /**
+     * Validates configuration properties and posts ballot data
+     */
+    async function executeVoteTransaction(candidateId) {
+        const studentId = studentIdInput.value.trim();
+
+        if (!studentId) {
+            showNotification('AUTHENTICATION ERROR: Un identifiant étudiant valide est requis.', 'error');
+            studentIdInput.focus();
+            return;
+        }
+
+        try {
+            const response = await fetch(ENDPOINTS.vote, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_id: studentId, candidate_id: parseInt(candidateId) })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Transaction rejetée par la passerelle réseau.');
+            }
+
+            showNotification(data.message || 'Bulletin enregistré avec succès.', 'success');
+            
+            // Clear identity input to secure context for next voter
+            studentIdInput.value = '';
+            
+            // Re-index database stats to sync public views
+            await fetchLiveResults();
+
+        } catch (error) {
+            showNotification(error.message, 'error');
+        }
+    }
+
+    /**
+     * Display transient confirmation/error system status notices
+     */
+    function showNotification(message, type = 'success') {
+        toast.textContent = message;
+        toast.className = `toast ${type}`;
+        
+        // Brief delay breakout to re-trigger CSS animations
+        setTimeout(() => toast.classList.remove('hidden'), 10);
+
+        setTimeout(() => {
+            toast.classList.add('hidden');
+        }, 4000);
+    }
+
+    /**
+     * Basic sanitization utility against injection anomalies
+     */
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+        );
+    }
+
+    // Initialize application
+    initSystem();
+});
