@@ -1,456 +1,502 @@
-/* ==========================================================================
-   THE HUVVSM CYBERPUNK DESIGN SYSTEM
-   ========================================================================== */
 :root {
-    --bg-dark: #050508;
-    --card-glow: rgba(0, 242, 254, 0.15);
-    --neon-cyan: #00f2fe;
-    --neon-pink: #4facfe;
-    --neon-purple: #7f00ff;
-    --neon-green: #00ff87;
-    --neon-red: #ff007f;
-    --glass-bg: rgba(10, 10, 18, 0.6);
-    --glass-border: rgba(255, 255, 255, 0.05);
-    --text-primary: #f1f5f9;
-    --text-muted: #94a3b8;
+    /* Color Palette - Refined HUVVSM */
+    --bg0: #05060a;
+    --bg1: #070a14;
+    --glass: rgba(255, 255, 255, 0.06);
+    --stroke: rgba(255, 255, 255, 0.12);
+
+    --c1: #5af3ff;   /* huvvsm cyan */
+    --c2: #8b5cff;   /* huvvsm violet */
+    --txt: #e9f2ff;
+    --muted: rgba(233, 242, 255, 0.75);
+
+    --glow1: 0 0 18px rgba(90, 243, 255, 0.25);
+    --glow2: 0 0 22px rgba(139, 92, 255, 0.22);
+    
+    /* Transitions */
+    --trans-fast: 0.15s ease;
+    --trans-main: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Base Body Aurora Layout */
+/* Modern Reset */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    background-color: var(--bg-dark);
-    color: var(--text-primary);
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    padding: 40px 20px;
+    background-color: var(--bg0);
+    color: var(--txt);
+    font-family: 'Rajdhani', -apple-system, system-ui, sans-serif;
+    font-weight: 500;
     min-height: 100vh;
+    line-height: 1.5;
     overflow-x: hidden;
     position: relative;
+    -webkit-font-smoothing: antialiased;
+    
+    /* Alive background */
+    background:
+        radial-gradient(900px 600px at 15% 10%, rgba(90,243,255,0.18), transparent 60%),
+        radial-gradient(800px 520px at 85% 18%, rgba(139,92,255,0.18), transparent 60%),
+        radial-gradient(700px 520px at 50% 85%, rgba(90,243,255,0.10), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
 }
 
-/* Animated Aurora Background Glows */
-body::before, body::after {
-    content: '';
-    position: absolute;
-    width: 400px;
-    height: 400px;
-    border-radius: 50%;
-    filter: blur(150px);
-    z-index: -1;
-    opacity: 0.4;
-    pointer-events: none;
-}
+/* Aurora Effect */
 body::before {
-    top: -10%;
-    left: -10%;
-    background: var(--neon-cyan);
-}
-body::after {
-    bottom: 5%;
-    right: -10%;
-    background: var(--neon-purple);
-}
-/* ==========================================================================
-   HEADER SECTION (HUVVSM SIGNATURE UPDATE)
-   ========================================================================== */
-.huvvsm-header {
-    text-align: center;
-    margin-bottom: 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    content: "";
+    position: fixed;
+    inset: -30%;
+    pointer-events: none;
+    z-index: -1;
+    background:
+        radial-gradient(720px 520px at 25% 35%, rgba(90,243,255,0.22), transparent 65%),
+        radial-gradient(720px 520px at 75% 35%, rgba(139,92,255,0.22), transparent 65%),
+        radial-gradient(600px 500px at 50% 75%, rgba(90,243,255,0.14), transparent 70%);
+    filter: blur(38px);
+    opacity: .85;
+    animation: auroraFloat 14s ease-in-out infinite;
 }
 
-.logo-wrapper {
-    width: 80px;
-    height: 80px;
-    margin-bottom: 16px;
-    filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.4));
-    animation: logoPulse 3s ease-in-out infinite;
+@keyframes auroraFloat {
+    0%   { transform: translate3d(0,0,0) scale(1.02); }
+    50%  { transform: translate3d(12px,-10px,0) scale(1.06); }
+    100% { transform: translate3d(0,0,0) scale(1.02); }
 }
 
-.huvvsm-logo {
-    width: 100%;
-    height: 100%;
+/* HUVVSM Background Framework (Syncing with Aurora) */
+.huvvsm-bg {
+    display: none; /* Handled by body::before aurora */
 }
 
-.huvvsm-header h1 {
-    font-size: 3rem;
-    font-weight: 900;
-    letter-spacing: 4px; /* Imparts that premium tech spacing */
-    text-transform: uppercase;
-    background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-purple) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 35px rgba(0, 242, 254, 0.25);
-    margin-bottom: 8px;
+.cyber-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    opacity: 0.3;
 }
 
-.huvvsm-header p {
-    color: var(--text-muted);
-    font-size: 1rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    font-weight: 500;
+/* Custom Cyber Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg0);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--stroke);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--c1);
+    box-shadow: 0 0 10px var(--c1);
 }
 
-/* Subtle breathing animation for the logo outline */
-@keyframes logoPulse {
-    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.3)); }
-    50% { transform: scale(1.04); filter: drop-shadow(0 0 25px rgba(139, 92, 255, 0.6)); }
-}
-
-/* Ensure mobile scaling rules keep the new branding looking sharp */
-@media (max-width: 576px) {
-    .logo-wrapper {
-        width: 65px;
-        height: 65px;
-    }
-    .huvvsm-header h1 {
-        font-size: 2rem;
-        letter-spacing: 2px;
-    }
-    .huvvsm-header p {
-        font-size: 0.8rem;
-        letter-spacing: 1px;
-    }
-}
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-/* ==========================================================================
-   HEADER SECTION
-   ========================================================================== */
-header {
-    text-align: center;
-    margin-bottom: 60px;
-}
-
-header h1 {
-    font-size: 2.8rem;
-    font-weight: 900;
-    letter-spacing: -1.5px;
-    text-transform: uppercase;
-    background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-pink) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
-    margin-bottom: 12px;
-}
-
-header p {
-    color: var(--text-muted);
-    font-size: 1.1rem;
-    letter-spacing: 0.5px;
-}
-
-h2 {
-    font-size: 1.5rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--text-primary);
-    margin-bottom: 24px;
-    border-left: 4px solid var(--neon-cyan);
-    padding-left: 12px;
-}
-
-/* ==========================================================================
-   GRID & CANDIDATE CARDS (GLASSMORPHISM)
-   ========================================================================== */
-.grid-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 32px;
-    margin-bottom: 60px;
-}
-
-.card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 30px;
-    text-align: center;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
-}
-
-.card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(135deg, transparent, rgba(0, 242, 254, 0.05));
-    opacity: 0;
-    transition: opacity 0.4s ease;
-}
-
-.card:hover {
-    transform: translateY(-8px);
-    border-color: rgba(0, 242, 254, 0.4);
-    box-shadow: 0 20px 40px rgba(0, 242, 254, 0.1);
-}
-
-.card:hover::before {
-    opacity: 1;
-}
-
-/* Avatar Glow */
-.card img {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin: 0 auto 20px auto;
-    border: 2px solid var(--neon-cyan);
-    box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
-    transition: transform 0.4s ease;
-}
-
-.card:hover img {
-    transform: scale(1.05) rotate(2deg);
-}
-
-.card h3 {
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-    color: var(--text-primary);
-}
-
-.card p {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    line-height: 1.6;
-    margin-bottom: 24px;
-    flex-grow: 1;
-}
-
-/* ==========================================================================
-   BUTTONS (NEON INTERACTION)
-   ========================================================================== */
-.btn {
-    padding: 14px 28px;
-    border: none;
-    border-radius: 8px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.btn-primary {
-    background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-purple) 100%);
-    color: #fff;
-    box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
-}
-
-.btn-primary:hover {
-    box-shadow: 0 0 25px rgba(79, 172, 254, 0.6);
-    transform: scale(1.02);
-}
-
-.btn-success {
-    background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
-    color: #050508;
-    box-shadow: 0 4px 15px rgba(0, 255, 135, 0.3);
-}
-
-.btn-success:hover {
-    box-shadow: 0 0 25px rgba(0, 255, 135, 0.6);
-}
-
-.btn-secondary {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-primary);
-    border: 1px solid var(--glass-border);
-}
-
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-/* ==========================================================================
-   VOTING MODULE PANEL
-   ========================================================================== */
-.vote-card {
-    background: rgba(15, 15, 25, 0.8);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(0, 242, 254, 0.2);
-    border-radius: 16px;
-    padding: 35px;
-    box-shadow: 0 0 30px rgba(0, 242, 254, 0.05);
-    margin-bottom: 60px;
-    animation: panelSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes panelSlide {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.form-group label {
-    display: block;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-muted);
-    margin-bottom: 10px;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 16px;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid var(--glass-border);
-    border-radius: 8px;
-    color: #fff;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-}
-
-.form-group input:focus {
-    outline: none;
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
-}
-
-.form-actions {
-    display: flex;
-    gap: 16px;
-    margin-top: 24px;
-}
-
-.hidden { display: none; }
-
-.separator {
-    margin: 60px 0;
-    border: 0;
-    border-top: 1px solid var(--glass-border);
-}
-
-/* ==========================================================================
-   LIVE SCOREBOARD BOARD
-   ========================================================================== */
-.results-list {
-    background: var(--glass-bg);
-    backdrop-filter: blur(16px);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 24px;
-}
-
-.result-item {
+/* Header & Branding */
+.cyber-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 12px;
-    border-bottom: 1px solid var(--glass-border);
-    font-size: 1.1rem;
-    transition: background 0.2s ease;
+    padding: clamp(0.75rem, 2vw, 1.25rem) clamp(1rem, 5vw, 2.5rem);
+    border-bottom: 1px solid var(--stroke);
+    background: rgba(5, 6, 10, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
-.result-item:last-child { border-bottom: none; }
-
-.result-item:hover {
-    background: rgba(255, 255, 255, 0.02);
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
-/* ==========================================================================
-   FEEDBACK SYSTEMS
-   ========================================================================== */
-.message {
-    margin-top: 20px;
-    padding: 16px;
-    border-radius: 8px;
+.huvvsm-logo-svg {
+    width: 40px;
+    height: 40px;
+    filter: drop-shadow(0 0 8px var(--c1));
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-main {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin: 0;
+
+    background: linear-gradient(
+        90deg,
+        #5af3ff,
+        #00c6ff,
+        #8b5cff,
+        #4a00e0,
+        #5af3ff
+    );
+    background-size: 400% 100%;
+    background-position: 0% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    text-shadow:
+        0 0 6px rgba(90,243,255,0.4),
+        0 0 14px rgba(139,92,255,0.3);
+
+    animation: huvvsmFlow 6s ease-in-out infinite;
+}
+
+@keyframes huvvsmFlow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.logo-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--c1);
+    opacity: 0.8;
+}
+
+.system-status {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    background: var(--glass);
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pulse-node {
+    width: 6px;
+    height: 6px;
+    background-color: var(--c1);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--c1);
+    animation: pulse 2s infinite;
+}
+
+/* Main Container */
+.container {
+    max-width: 1200px;
+    margin: clamp(1.5rem, 5vw, 2.5rem) auto;
+    padding: 0 clamp(1rem, 3vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+/* Panel Design */
+.panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+    border: 1px solid var(--stroke);
+    border-radius: 18px;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.45), var(--glow1), var(--glow2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: var(--trans-main);
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--stroke);
+}
+
+.panel-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: #fff;
+}
+
+.panel-header h2::after {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 60px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--c1), var(--c2));
+    box-shadow: var(--glow1), var(--glow2);
+}
+
+.panel-body {
+    padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+/* Form Elements */
+.instruction {
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+}
+
+.input-group {
+    position: relative;
+    max-width: 450px;
+}
+
+#studentIdInput {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--stroke);
+    padding: 12px 16px;
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    border-radius: 12px;
+    outline: none;
+    transition: var(--trans-fast);
+}
+
+#studentIdInput:focus {
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 0 18px rgba(90,243,255,0.18), 0 0 18px rgba(139,92,255,0.16);
+}
+
+/* Candidate Grid & Cards */
+.candidates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.candidate-card {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--stroke);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: var(--trans-main);
+}
+
+.candidate-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.03);
+}
+
+.candidate-image-wrapper {
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    position: relative;
+    background: #000;
+}
+
+.candidate-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: transform 0.6s ease;
+}
+
+.candidate-card:hover .candidate-img {
+    transform: scale(1.05);
+    opacity: 1;
+}
+
+.candidate-info {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.candidate-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem;
     font-weight: 600;
-    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.candidate-program {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.vote-btn {
+    position: relative;
+    margin-top: auto;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 0;
+    cursor: pointer;
+    color: #0b1020;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    letter-spacing: .5px;
     text-transform: uppercase;
+    font-size: 0.8rem;
+
+    background: linear-gradient(
+        135deg,
+        #5af3ff 0%,
+        #6fe3ff 25%,
+        #8b5cff 55%,
+        #b18cff 100%
+    );
+
+    box-shadow:
+        0 8px 28px rgba(90,243,255,0.35),
+        0 0 22px rgba(139,92,255,0.35);
+
+    transition:
+        transform .15s ease,
+        box-shadow .15s ease,
+        filter .15s ease;
 }
-/* ==========================================================================
-   RESPONSIVE LAYOUT BREAKPOINTS (Ordinateur, Tablette, Smartphone)
-   ========================================================================== */
 
-/* 1) TABLETTES (max-width: 992px) */
-@media (max-width: 992px) {
-    .container {
-        max-width: 90%;
-        padding: 0 10px;
-    }
-    header h1 {
-        font-size: 2.4rem;
-    }
-    .grid-container {
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 20px;
-    }
+.vote-btn::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 12px;
+    background: linear-gradient(
+        180deg,
+        rgba(255,255,255,0.35),
+        transparent 55%
+    );
+    pointer-events: none;
 }
 
-/* 2) SMARTPHONES (max-width: 576px) */
-@media (max-width: 576px) {
-    body {
-        padding: 20px 12px; /* Less breathing room on tight panels */
-    }
-    
-    header {
-        margin-bottom: 35px;
-    }
-    
-    header h1 {
-        font-size: 1.8rem; /* Scales font cleanly down so it doesn't wrap awkwardly */
-        letter-spacing: -0.5px;
-    }
-    
-    header p {
-        font-size: 0.95rem;
-    }
+.vote-btn:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.08);
+    box-shadow:
+        0 10px 36px rgba(90,243,255,0.45),
+        0 0 28px rgba(139,92,255,0.45);
+}
 
-    h2 {
-        font-size: 1.25rem;
-        margin-bottom: 18px;
-    }
+.vote-btn:active {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
 
-    /* Stack cards in a clean, itemized single column on mobile */
-    .grid-container {
-        grid-template-columns: 1fr;
-        gap: 16px;
-        margin-bottom: 40px;
-    }
+/* Results Display */
+.results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
 
-    .card {
-        padding: 20px; /* Thinner padding so content doesn't shrink inside */
-    }
+.result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    transition: var(--trans-fast);
+}
 
-    .card img {
-        width: 90px;
-        height: 90px;
-        margin-bottom: 14px;
-    }
+.result-row:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(5px);
+}
 
-    /* Expand input elements and buttons to full-width for easy thumb tapping */
-    .form-actions {
-        flex-direction: column;
-        gap: 10px;
-    }
+.result-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
 
-    .btn {
-        width: 100%;
-        padding: 14px;
-        text-align: center;
-    }
+.rank-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: var(--c1);
+    background: rgba(90, 243, 255, 0.1);
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(90, 243, 255, 0.2);
+}
 
-    .vote-card {
-        padding: 20px;
-        margin-bottom: 40px;
-    }
+.result-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
 
-    .result-item {
-        font-size: 0.95rem;
-        padding: 14px 8px;
-    }
+.vote-count-display {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--c1);
+    font-size: 1rem;
+    text-shadow: var(--glow1);
+}
+
+/* Toasts */
+.toast {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    z-index: 1000;
+    padding: 1rem 2rem;
+    border-radius: 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.6), var(--glow1);
+    transition: var(--trans-main);
+    border: 1px solid var(--stroke);
+    backdrop-filter: blur(12px);
+}
+
+.toast.success {
+    background: rgba(10, 40, 20, 0.9);
+    border-color: #5affaa;
+    color: #5affaa;
+}
+
+.toast.error {
+    background: rgba(40, 10, 20, 0.9);
+    border-color: #ff5a7a;
+    color: #ff5a7a;
+}
+
+.hidden {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+    pointer-events: none;
+}
+
+/* Utilities */
+.loading-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* Shared Animations */
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.4; }
+    100% { transform: scale(1); opacity: 1; }
 }
